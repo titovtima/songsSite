@@ -226,6 +226,44 @@ export function exportAsText(songData: Song): string {
   return textData;
 }
 
+export async function copyToClipboard(text: string): Promise<boolean> {
+    if (navigator && navigator.clipboard) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch(_) {
+            return false;
+        }
+    } else {
+        let textArea = document.createElement("textarea");
+        textArea.value = text;
+
+        textArea.style.top = "0";
+        textArea.style.left = "0";
+        textArea.style.position = "fixed";
+
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        try {
+            var successful = document.execCommand('copy');
+            var msg = successful ? 'successful' : 'unsuccessful';
+            console.log('Fallback: Copying text command was ' + msg);
+            if (successful) {
+                return true;
+            } else {
+                return false;
+            }
+        } catch (err) {
+            console.error('Fallback: Oops, unable to copy', err);
+            return false;
+        } finally {
+            document.body.removeChild(textArea);
+        }
+    }
+}
+
 export function getHost(): string {
     return import.meta.server ?
         (process.env.API_HOST ? process.env.API_HOST : 'songs.istokspb.org') :

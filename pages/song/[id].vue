@@ -69,7 +69,8 @@
       <textarea v-else v-model="songData.extra" style="field-sizing: content; padding: 0.5rem; width: 100%; overflow-x: auto;">
       </textarea>
     </div>
-    <span style="cursor: pointer;" @click="downloadAsTxt()">Экспорт txt</span>
+    <div><span style="cursor: pointer;" @click="downloadAsTxt()">Экспорт txt</span></div>
+    <div><span ref="copyDataToClipboardRef" style="cursor: pointer;" @click="copyDataToClipboard()">Копировать</span></div>
   </div>
 </template>
 
@@ -79,7 +80,7 @@ const { musicTextFromPlainText } = musicTheory;
 import SelectList from "~/components/SelectList.vue";
 import apiRequests from "~/utils/apiRequests";
 import { getSongData, type Song } from "~/utils/getData";
-import { getTransposedText, exportAsText } from "~/utils/global";
+import { getTransposedText, exportAsText, copyToClipboard } from "~/utils/global";
 
 const route = useRoute();
 const router = useRouter();
@@ -88,6 +89,8 @@ const songId = String(route.params.id);
 const textTypeButton: any = ref(null);
 const chordsTypeButton: any = ref(null);
 const chordsTextTypeButton: any = ref(null);
+
+const copyDataToClipboardRef: Ref<any> = ref(null);
 
 const songData: Ref<Song> = ref(emptySong);
 const songRights: Ref<any> = ref(null);
@@ -338,6 +341,16 @@ function downloadAsTxt() {
   anchor.click();
   anchor.remove();
   URL.revokeObjectURL(link);
+}
+
+function copyDataToClipboard() {
+  let textData = exportAsText(songData.value);
+  copyToClipboard(textData).then(() => {
+    copyDataToClipboardRef.value.innerHTML = "Скопировано";
+    setTimeout(() => {
+      copyDataToClipboardRef.value.innerHTML = "Копировать";
+    }, 5000);
+  });
 }
 
 const saveFunction = functionsRefs.saveFunction;

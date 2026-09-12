@@ -28,6 +28,8 @@
 </template>
 
 <script setup lang="ts">
+import { copyToClipboard } from '~/utils/global';
+
 defineEmits(['clickSettings']);
 
 const route = useRoute();
@@ -49,42 +51,12 @@ function listsButtonClick() {
 }
 
 function copyUrlToClipboard() {
-  console.log(navigator);
-  if (navigator && navigator.clipboard) {
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      copyRef.value.innerHTML = "Скопировано";
-      setTimeout(() => {
-        copyRef.value.innerHTML = "Скопировать ссылку";
-      }, 5000);
-    });
-  } else {
-    let textArea = document.createElement("textarea");
-    textArea.value = window.location.href;
-    
-    textArea.style.top = "0";
-    textArea.style.left = "0";
-    textArea.style.position = "fixed";
-
-    document.body.appendChild(textArea);
-    textArea.focus();
-    textArea.select();
-
-    try {
-      var successful = document.execCommand('copy');
-      var msg = successful ? 'successful' : 'unsuccessful';
-      console.log('Fallback: Copying text command was ' + msg);
-      if (successful) {
-        copyRef.value.innerHTML = "Скопировано";
-        setTimeout(() => {
-          copyRef.value.innerHTML = "Скопировать ссылку";
-        }, 5000);
-      }
-    } catch (err) {
-      console.error('Fallback: Oops, unable to copy', err);
-    }
-
-    document.body.removeChild(textArea);
-  }
+  copyToClipboard(window.location.href).then(() => {
+    copyRef.value.innerHTML = "Скопировано";
+    setTimeout(() => {
+      copyRef.value.innerHTML = "Скопировать ссылку";
+    }, 5000);
+  });
 }
 </script>
 

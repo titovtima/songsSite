@@ -5,6 +5,7 @@
 Date: 2026-09-12
 
 * Add request of password recovery from auth window
+* Copy song data to clipboard button
 
 Frontend updated.
 
