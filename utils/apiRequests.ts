@@ -199,6 +199,23 @@ const apiRequests = {
         }
         return apiRequests.baseRequest('/reset_password/' + userId + '/' + token, requestInit);
     },
+
+    passwordRecovery: async (username: string | null, email: string | null) => {
+        let body: any = {};
+        if (username != null) {
+            body.username = username;
+        }
+        if (email != null) {
+            body.email = email;
+        }
+        return apiRequests.baseRequest('/password_recovery/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body),
+        });
+    }
 };
 
 export default apiRequests;

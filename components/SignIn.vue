@@ -22,6 +22,21 @@
       </label>
       <input ref="password_reg" type="password" autocomplete="password"/>
     </div>
+    <div v-else-if="passwordRecovery">
+      Введите почту или имя пользователя
+      <br/>
+      <label>
+        Имя пользователя
+        <br v-if="isMobile"/>
+        <input ref="username_recovery" type="text" autocomplete="username"/>
+      </label>
+      <br/>
+      <label>
+        Email
+        <br v-if="isMobile"/>
+        <input ref="email_recovery" type="email" autocomplete="email"/>
+      </label>
+    </div>
     <div v-else>
       <label>
         Имя пользователя
@@ -34,9 +49,15 @@
         <br v-if="isMobile"/>
         <input ref="password_login" type="password" autocomplete="password"/>
       </label>
+      <div>
+        <span style="cursor: pointer;" @click="passwordRecovery = true;">
+          Не помню пароль
+        </span>
+      </div>
     </div>
     <template #buttons>
       <button v-if="register" class="modal-button" @click.prevent="onconfirm">Зарегистрироваться</button>
+      <button v-else-if="passwordRecovery" class="modal-button" @click.prevent="onconfirm">Восстановить пароль</button>
       <button v-else class="modal-button" @click.prevent="onconfirm">Войти</button>
       <button class="modal-button" @click="oncancel">Назад</button>
     </template>
@@ -54,8 +75,11 @@ const password_login: Ref<any> = ref(null);
 const username_reg: Ref<any> = ref(null);
 const email_reg: Ref<any> = ref(null);
 const password_reg: Ref<any> = ref(null);
+const username_recovery: Ref<any> = ref(null);
+const email_recovery: Ref<any> = ref(null);
 
 const register: Ref<boolean> = ref(false);
+const passwordRecovery: Ref<boolean> = ref(false);
 
 async function onconfirm() {
   if (register.value) {
@@ -77,6 +101,23 @@ async function onconfirm() {
           alert('Ошибка регистрации. Можете попробовать ещё раз');
         }
       })
+  } else if (passwordRecovery.value) {
+    let username = username_recovery.value.value;
+    let email = email_recovery.value.value;
+    if (!username && !email) {
+      alert('Укажите имя пользователя или email')
+    } else {
+      apiRequests.passwordRecovery(username, email).then(() => {
+        alert('Письмо для восстановления пароля отправлено');
+        passwordRecovery.value = false;
+      }).catch(response => {
+        if (response.statusCode && response.statusCode == 400) {
+          alert('Пользователей с указанными данными не найдено');
+        } else {
+          alert('Ошибка восстановления пароля. Попробуйте ещё раз');
+        }
+      });
+    }
   } else {
     apiRequests.login(username_login.value.value.trim(), password_login.value.value.trim())
       .then(() => {
@@ -87,6 +128,7 @@ async function onconfirm() {
 }
 
 function oncancel() {
+  passwordRecovery.value = false;
   emit('update:show', false);
 }
 </script>
