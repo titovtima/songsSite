@@ -1,10 +1,30 @@
 # Changelog
 
+## [1.2.4]
+
+Date: 2026-09-12
+
+* Add request of password recovery from auth window
+
+Frontend updated.
+
+## [1.2.3]
+
+Date: 2026-09-09
+
+* Fix watch scroll on list songs pages
+* Fix song view (use localStorage instead of cookie)
+* Fix edit button (use client-only)
+
+Frontend updated.
+
 ## [1.2.2]
 
 Date: 2026-09-08
 
 * Add saving all songs textes in zip from settings
+
+Frontend updated.
 
 ## [1.2.1]
 
