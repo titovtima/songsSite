@@ -169,7 +169,7 @@ const partNames = ['Куплет', 'Предприпев', 'Припев', 'Мо
 const linesPerSlide = 2;
 const splitLines = true;
 const maxLineLength = 100;
-const filterLangs: (string|null)[] = ['rus', '', null, ' '];
+const filterLangs: (string|null)[] = ['rus'];
 
 export function exportAsText(songData: Song): string {
   let textData = '';
@@ -182,8 +182,8 @@ export function exportAsText(songData: Song): string {
     textData += "Title: " + songData.name + '\n\n';
   let countUnnamed = 1;
   for (let part of songData.parts.filter((part: any) => part.type == 'Text')) {
-    // if (filterLangs && !filterLangs.includes(part.lang))
-      // continue;
+    if (filterLangs && part.lang && !filterLangs.includes(part.lang) )
+      continue;
     if (forFreeShow) {
       let named = false;
       if (part.name != null) {
@@ -196,7 +196,8 @@ export function exportAsText(songData: Song): string {
         }
       }
       if (!named) {
-        textData += '[' + countUnnamed++ + ']\n';
+        // textData += '[' + countUnnamed++ + ']\n';
+        textData += '[Часть]\n';
       }
     }
     let countLines = 0;
